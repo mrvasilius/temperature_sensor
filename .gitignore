@@ -3,6 +3,11 @@
 .AppleDouble
 .LSOverride
 
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
 # Directory metadata
 .directory
 
@@ -12,72 +17,53 @@
 *.swo
 *.bak
 *.tmp
-
-# Log files
 *.log
 
-# Build artifacts and directories
-**/build/
+# Build artifacts
 build/
 *.o
 *.a
 *.out
-*.exe # For any host-side utilities compiled on Windows
-
-# ESP-IDF specific build outputs
+*.exe
 *.bin
 *.elf
 *.map
-flasher_args.json # Generated in build directory
-sdkconfig.old
-sdkconfig
+flasher_args.json
 
-# ESP-IDF dependencies
-# For older versions or manual component management
-/components/.idf/
-**/components/.idf/
-# For modern ESP-IDF component manager
+# ESP-IDF
+/sdkconfig
+/sdkconfig.old
 managed_components/
-# If ESP-IDF tools are installed/referenced locally to the project
+components/.idf/
 .espressif/
 
-# CMake generated files
+# CMake
 CMakeCache.txt
 CMakeFiles/
 cmake_install.cmake
 install_manifest.txt
 CTestTestfile.cmake
 
-# Python environment files
+# Python
 *.pyc
 *.pyo
 *.pyd
 __pycache__/
 *.egg-info/
 dist/
-
-# Virtual environment folders
 venv/
 .venv/
 env/
 
-# Language Servers
-.clangd/
+# Language servers
+.clangd
 .ccls-cache/
 compile_commands.json
 
-# Windows specific
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-
-# User-specific configuration files
+# IDE and development environment
+/.vscode/
+/.devcontainer/
 *.user
-*.workspace # General workspace files, can be from various tools
-*.suo       # Visual Studio Solution User Options
-*.sln.docstates # Visual Studio
-
-.vscode/
-
-/.vscode/settings.json
-/dependencies.lock
+*.workspace
+*.suo
+*.sln.docstates

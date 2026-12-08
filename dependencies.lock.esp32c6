@@ -1,10 +1,4 @@
 dependencies:
-  alarm_timer:
-    dependencies: []
-    source:
-      path: E:\Documents\Projects\ESP-IDF\utils\alarm_timer
-      type: local
-    version: '*'
   espressif/ds18b20:
     component_hash: 38022d0c39c08b1df3e77f95a3f9544251549a1fd9b6263357bf714026f4bb6b
     dependencies:
@@ -42,37 +36,15 @@ dependencies:
       registry_url: https://components.espressif.com/
       type: service
     version: 1.1.2
-  example_common:
-    dependencies: []
-    source:
-      path: E:\Documents\Projects\ESP-IDF\utils\example_common
-      type: local
-    version: '*'
   idf:
     source:
       type: idf
     version: 5.5.6
-  switch_driver:
-    dependencies: []
-    source:
-      path: E:\Documents\Projects\ESP-IDF\utils\switch_driver
-      type: local
-    version: '*'
-  temp_sensor_driver:
-    dependencies: []
-    source:
-      path: E:\Documents\Projects\ESP-IDF\utils\temp_sensor_driver
-      type: local
-    version: '*'
 direct_dependencies:
-- alarm_timer
 - espressif/ds18b20
 - espressif/esp-zigbee-lib
 - espressif/onewire_bus
-- example_common
 - idf
-- switch_driver
-- temp_sensor_driver
-manifest_hash: 7ac7b839d556cb2a9a1b79169ee6289bf045b947095fff9a5e5235530375c07f
+manifest_hash: 7370d5f605efb10bac934ad8bb504b06cb477a325abe50f7ae9944f90f528298
 target: esp32c6
 version: 2.0.0

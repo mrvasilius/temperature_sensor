@@ -1,0 +1,17 @@
+menu "Zigbee Configuration"
+
+    config ZB_EXAMPLE_PRIMARY_CHANNEL
+        int "Zigbee Primary Channel"
+        range 11 26
+        default 13
+        help
+            Primary Zigbee channel used for network joining.
+
+    config ZB_EXAMPLE_SECONDARY_CHANNEL_MASK
+        hex "Zigbee Secondary Channel Mask"
+        default 0x07FFF800
+        help
+            Secondary Zigbee channel mask used for fallback scanning.
+            Default value includes all Zigbee channels (11-26).
+
+endmenu
