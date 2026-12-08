@@ -13,8 +13,8 @@
 
 #define ESP_ZIGBEE_STORAGE_PARTITION_NAME "nvs"
 
-#define ESP_MANUFACTURER_NAME "\x09""ESPRESSIF"
-#define ESP_MODEL_IDENTIFIER "\x07"CONFIG_IDF_TARGET
+#define ESP_MANUFACTURER_NAME "\x0B""Zigbee Home"
+#define ESP_MODEL_IDENTIFIER "\x08""ZH-TS-01"
 
 #define ESP_ZIGBEE_ZED_CONFIG()                         \
     {                                                   \

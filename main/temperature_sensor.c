@@ -21,7 +21,14 @@
 
 static const char *TAG = "TEMPERATURE_SENSOR";
 
-#define ONEWIRE_GPIO GPIO_NUM_0
+#if CONFIG_IDF_TARGET_ESP32C6
+    #define ONEWIRE_GPIO GPIO_NUM_0
+#elif CONFIG_IDF_TARGET_ESP32H2
+    #define ONEWIRE_GPIO GPIO_NUM_10
+#else
+    #error "Unsupported target"
+#endif
+
 static ds18b20_device_handle_t ds18b20 = NULL;
 
 #define ESP_TEMP_SENSOR_MIN_VALUE       (-50)
@@ -320,7 +327,7 @@ static bool esp_zigbee_app_signal_handler(const ezb_app_signal_t *app_signal)
         ezb_bdb_comm_status_t status = *((ezb_bdb_comm_status_t *)ezb_app_signal_get_params(app_signal));
         if (status == EZB_BDB_STATUS_SUCCESS) {
             is_rejoining = false;
-            // ... логирование ...
+            ESP_LOGI(TAG, "Успешное подключение к Zigbee-сети");
             config_temp_reporting(ESP_ZIGBEE_HA_TEMPERATURE_SENSOR_EP_ID);
         } else {
             ESP_LOGW(TAG, "Failed to join network with status(0x%02x), retry in 10s", status);
@@ -342,10 +349,10 @@ static bool esp_zigbee_app_signal_handler(const ezb_app_signal_t *app_signal)
             
             // Логируем не чаще, чем раз в 10 секунд (10 000 000 мкс)
             if (now - last_parent_link_failure_log > 10000000) {
-                ESP_LOGW(TAG, "Потеря связи с родителем. Ждем восстановления SLS...");
+                ESP_LOGW(TAG, "Потеря связи с родителем. Ожидаем восстановления Zigbee-соединения...");
                 last_parent_link_failure_log = now;
             }
-            // НИЧЕГО НЕ ДЕЛАЕМ. Просто ждем, пока SLS вернется.
+            // Ожидаем автоматического восстановления связи с родителем.
         }
     } break;
 
@@ -377,15 +384,15 @@ esp_err_t esp_zigbee_create_zha_temperature_sensor_device(void)
 {
     ezb_af_device_desc_t dev_desc = ezb_af_create_device_desc();
     ezb_zha_temperature_sensor_config_t temperature_sensor_cfg = EZB_ZHA_TEMPERATURE_SENSOR_CONFIG();
+
+    temperature_sensor_cfg.basic_cfg.power_source = 0x01; // MAINS_SINGLE_PHASE
     temperature_sensor_cfg.temp_meas_cfg.min_measured_value = zb_temperature_to_s16(ESP_TEMP_SENSOR_MIN_VALUE);
     temperature_sensor_cfg.temp_meas_cfg.max_measured_value = zb_temperature_to_s16(ESP_TEMP_SENSOR_MAX_VALUE);
 
     ezb_af_ep_desc_t ep_desc = ezb_zha_create_temperature_sensor(ESP_ZIGBEE_HA_TEMPERATURE_SENSOR_EP_ID, &temperature_sensor_cfg);
     ezb_zcl_cluster_desc_t basic_desc = {0};
-    uint8_t power_source = 0x01; // MAINS_SINGLE_PHASE
 
     basic_desc = ezb_af_endpoint_get_cluster_desc(ep_desc, EZB_ZCL_CLUSTER_ID_BASIC, EZB_ZCL_CLUSTER_SERVER);
-    ezb_zcl_basic_cluster_desc_add_attr(basic_desc, EZB_ZCL_ATTR_BASIC_POWER_SOURCE_ID, &power_source);
     ezb_zcl_basic_cluster_desc_add_attr(basic_desc, EZB_ZCL_ATTR_BASIC_MANUFACTURER_NAME_ID, (void *)ESP_MANUFACTURER_NAME);
     ezb_zcl_basic_cluster_desc_add_attr(basic_desc, EZB_ZCL_ATTR_BASIC_MODEL_IDENTIFIER_ID, (void *)ESP_MODEL_IDENTIFIER);
 
@@ -418,27 +425,32 @@ static void esp_zigbee_stack_main_task(void *pvParameters)
     vTaskDelete(NULL);
 }
 
-void app_main(void)
+static void init_external_antenna(void)
 {
-    // --- Включение внешней антенны на XIAO ESP32C6 ---
-    // 1. Включаем RF-переключатель (GPIO3 -> LOW)
+#if CONFIG_IDF_TARGET_ESP32C6
     gpio_reset_pin(GPIO_NUM_3);
     gpio_set_direction(GPIO_NUM_3, GPIO_MODE_OUTPUT);
     gpio_set_level(GPIO_NUM_3, 0);
-    
-    // Небольшая задержка, чтобы переключатель точно включился
-    vTaskDelay(pdMS_TO_TICKS(100)); 
 
-    // 2. Выбираем внешнюю антенну (GPIO14 -> HIGH)
+    vTaskDelay(pdMS_TO_TICKS(100));
+
     gpio_reset_pin(GPIO_NUM_14);
     gpio_set_direction(GPIO_NUM_14, GPIO_MODE_OUTPUT);
     gpio_set_level(GPIO_NUM_14, 1);
-    // ------------------------------------------------
 
+    ESP_LOGI(TAG, "External antenna enabled");
+#endif
+}
+
+void app_main(void)
+{
     ESP_ERROR_CHECK(nvs_flash_init());
+
+    init_external_antenna();
     init_rejoin_timer();
+
     ESP_LOGI(TAG, "Start ESP Zigbee Stack");
-    
+
     xTaskCreate(ds18b20_discovery_task, "ds18b20_discovery", 4096, NULL, 3, NULL);
     xTaskCreate(ds18b20_read_task, "ds18b20_read", 4096, NULL, 4, NULL);
     xTaskCreate(esp_zigbee_stack_main_task, "Zigbee_main", 4096, NULL, 5, NULL);

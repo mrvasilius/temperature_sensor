@@ -78,3 +78,6 @@ Desktop.ini
 *.sln.docstates # Visual Studio
 
 .vscode/
+
+/.vscode/settings.json
+/dependencies.lock
